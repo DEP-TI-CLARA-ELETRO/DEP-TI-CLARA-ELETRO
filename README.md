@@ -77,7 +77,14 @@ Um estúdio para montar dashboards no navegador. Quem cria o painel pode posicio
 
 <!-- linguagens:inicio -->
 
-A distribuição aparecerá aqui após a primeira atualização. Ela mostra a porcentagem do código e em quantos repositórios cada linguagem aparece.
+**2 repositórios com código detectado** · **4 linguagens detectadas**
+
+| Linguagem | Distribuição do código | % do código | Nº de repositórios |
+| :--- | :--- | ---: | ---: |
+| **TypeScript** | `▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱` | 38,8% | 1 |
+| **JavaScript** | `▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱` | 38,1% | 1 |
+| **CSS** | `▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱` | 21,5% | 1 |
+| **HTML** | `▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱` | 1,6% | 2 |
 
 <!-- linguagens:fim -->
 
