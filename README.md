@@ -77,18 +77,7 @@ Um estúdio para montar dashboards no navegador. Quem cria o painel pode posicio
 
 <!-- linguagens:inicio -->
 
-<<<<<<< HEAD
 A distribuição aparecerá aqui após a primeira atualização do GitHub Actions.
-=======
-**2 repositórios com código detectado** · **4 linguagens detectadas**
-
-| Linguagem | Distribuição do código | % do código | Nº de repositórios |
-| :--- | :--- | ---: | ---: |
-| **TypeScript** | `▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱` | 38,8% | 1 |
-| **JavaScript** | `▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱` | 38,1% | 1 |
-| **CSS** | `▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱` | 21,5% | 1 |
-| **HTML** | `▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱` | 1,6% | 2 |
->>>>>>> 14ee8ba55cf501c89f3111a04b056e0be1bc967a
 
 <!-- linguagens:fim -->
 
