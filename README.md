@@ -73,15 +73,25 @@ Um estúdio para montar dashboards no navegador. Quem cria o painel pode posicio
 
 <p align="center"><sub>Dados públicos do GitHub. Os indicadores podem levar algum tempo para refletir mudanças recentes.</sub></p>
 
-## 05 / Linguagens mais usadas
+## 05 / Linguagens usadas
 
 <!-- linguagens:inicio -->
 
-A distribuição aparecerá aqui após a primeira atualização do GitHub Actions.
+A tabela será preenchida na primeira execução do GitHub Actions.
 
 <!-- linguagens:fim -->
 
-Fonte: GitHub. As porcentagens combinam o volume de código dos repositórios públicos e dos privados autorizados. O cálculo exclui forks e o repositório deste perfil.
+A distribuição é calculada pelo volume de código em bytes detectado pelo GitHub nos repositórios públicos do perfil. O cálculo exclui forks e este repositório de apresentação.
+
+## 06 / Times
+
+<!-- times:inicio -->
+
+A tabela será preenchida na primeira execução do GitHub Actions.
+
+<!-- times:fim -->
+
+A porcentagem mostra a fatia de cada conta de usuário no total de commits que o GitHub atribui a usuários identificados nos repositórios públicos do perfil, incluindo este e excluindo forks. O cálculo não inclui bots identificados como tal, commits anônimos, issues, revisões ou pull requests como eventos separados.
 
 ---
 

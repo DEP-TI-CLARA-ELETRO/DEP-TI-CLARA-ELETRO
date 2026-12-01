@@ -1,9 +1,13 @@
-name: Atualizar linguagens do perfil
+name: Atualizar estatísticas do perfil
 
 on:
   workflow_dispatch:
   schedule:
     - cron: "23 13 * * 1"
+  push:
+    paths:
+      - '.github/workflows/atualizar-linguagens.yml'
+      - '.github/scripts/atualizar_perfil.py'
 
 permissions:
   contents: write
@@ -20,101 +24,12 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Calcular a distribuição de linguagens
+      - name: Calcular linguagens e contribuições
         env:
-          LANG_STATS_TOKEN: ${{ secrets.LANG_STATS_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
           PROFILE_OWNER: ${{ github.repository_owner }}
           PROFILE_REPO: ${{ github.event.repository.name }}
-        run: |
-          python3 - <<'PY'
-          import html
-          import json
-          import os
-          from collections import Counter
-          from pathlib import Path
-          from urllib.error import HTTPError, URLError
-          from urllib.parse import quote
-          from urllib.request import Request, urlopen
-
-          START = '<!-- linguagens:inicio -->'
-          END = '<!-- linguagens:fim -->'
-
-          def github(path, token):
-              request = Request(
-                  'https://api.github.com' + path,
-                  headers={'Accept': 'application/vnd.github+json', 'Authorization': f'Bearer {token}'},
-              )
-              try:
-                  with urlopen(request, timeout=25) as response:
-                      return json.load(response)
-              except HTTPError as error:
-                  raise SystemExit(f'A API do GitHub retornou HTTP {error.code}. Verifique o segredo, a validade do token e o acesso aos repositórios selecionados.') from None
-              except (URLError, TimeoutError, ValueError):
-                  raise SystemExit('Não foi possível consultar a API do GitHub. O README não foi alterado.') from None
-
-          def paginated(path, token):
-              page = 1
-              while True:
-                  batch = github(f'{path}&per_page=100&page={page}', token)
-                  yield from batch
-                  if len(batch) < 100:
-                      break
-                  page += 1
-
-          def repositories(owner, profile_repo, token):
-              public = paginated(f'/users/{quote(owner, safe="")}/repos?type=owner', token)
-              private = paginated('/user/repos?visibility=private&affiliation=owner', token)
-              selected = {}
-              for source, is_private in ((public, False), (private, True)):
-                  for repo in source:
-                      if (repo['owner']['login'].casefold() == owner.casefold()
-                              and repo['private'] == is_private and not repo['fork']
-                              and repo['name'].casefold() != profile_repo.casefold()):
-                          selected[repo['name'].casefold()] = repo['name']
-              return selected.values()
-
-          def collect(owner, profile_repo, token):
-              volume = Counter()
-              for name in repositories(owner, profile_repo, token):
-                  data = github(f'/repos/{quote(owner, safe="")}/{quote(name, safe="")}/languages', token)
-                  volume.update({lang: size for lang, size in data.items() if size > 0})
-              return volume
-
-          def render(volume):
-              if not volume:
-                  return 'Ainda não há dados de linguagens para exibir no perfil.'
-              total = sum(volume.values())
-              rows = [
-                  '| Linguagem | Distribuição do código | % do código |',
-                  '| :--- | :--- | ---: |',
-              ]
-              for language, size in sorted(volume.items(), key=lambda item: (-item[1], item[0].casefold())):
-                  percent = 100 * size / total
-                  label = '<0,1%' if percent < 0.1 else f'{percent:.1f}%'.replace('.', ',')
-                  filled = min(20, round(percent / 5))
-                  bar = '▰' * filled + '▱' * (20 - filled)
-                  name = html.escape(language).replace('|', '&#124;')
-                  rows.append(f'| **{name}** | `{bar}` | {html.escape(label)} |')
-              return '\n'.join(rows)
-
-          def update(readme, block):
-              original = readme.read_text(encoding='utf-8')
-              if original.count(START) != 1 or original.count(END) != 1:
-                  raise SystemExit('Os marcadores da seção de linguagens precisam aparecer uma vez no README.md.')
-              prefix, rest = original.split(START, 1)
-              if END not in rest:
-                  raise SystemExit('Os marcadores da seção de linguagens estão fora de ordem.')
-              _, suffix = rest.split(END, 1)
-              revised = f'{prefix}{START}\n\n{block}\n\n{END}{suffix}'
-              if revised != original:
-                  readme.write_text(revised, encoding='utf-8')
-
-          if __name__ == '__main__':
-              token = os.environ.get('LANG_STATS_TOKEN', '').strip()
-              if not token:
-                  raise SystemExit('Configure o segredo LANG_STATS_TOKEN antes de executar o workflow.')
-              update(Path('README.md'), render(collect(os.environ['PROFILE_OWNER'], os.environ['PROFILE_REPO'], token)))
-          PY
+        run: python3 .github/scripts/atualizar_perfil.py
 
       - name: Publicar os números no README
         run: |
@@ -124,5 +39,5 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- README.md
-          git commit -m 'docs: atualizar distribuição de linguagens'
+          git commit -m 'docs: atualizar linguagens e times do perfil'
           git push
