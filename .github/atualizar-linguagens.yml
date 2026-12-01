@@ -1,0 +1,123 @@
+name: Atualizar linguagens do perfil
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 13 * * 1'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: perfil-linguagens
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Calcular a distribuição de linguagens
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROFILE_OWNER: ${{ github.repository_owner }}
+          PROFILE_REPO: ${{ github.event.repository.name }}
+        run: |
+          python3 - <<'PY'
+          import html
+          import json
+          import os
+          from collections import Counter
+          from pathlib import Path
+          from urllib.error import HTTPError
+          from urllib.parse import quote
+          from urllib.request import Request, urlopen
+
+          START = '<!-- linguagens:inicio -->'
+          END = '<!-- linguagens:fim -->'
+
+          def github(path):
+              headers = {'Accept': 'application/vnd.github+json'}
+              url = 'https://api.github.com' + path
+              token = os.environ.get('GH_TOKEN')
+              if token:
+                  try:
+                      request = Request(url, headers={**headers, 'Authorization': f'Bearer {token}'})
+                      with urlopen(request, timeout=25) as response:
+                          return json.load(response)
+                  except HTTPError as error:
+                      if error.code not in (401, 403, 404):
+                          raise
+              with urlopen(Request(url, headers=headers), timeout=25) as response:
+                  return json.load(response)
+
+          def repositories(owner, profile_repo):
+              page = 1
+              while True:
+                  batch = github(f'/users/{quote(owner, safe="")}/repos?type=owner&per_page=100&page={page}')
+                  for repo in batch:
+                      if not repo['private'] and not repo['fork'] and repo['name'].casefold() != profile_repo.casefold():
+                          yield repo['name']
+                  if len(batch) < 100:
+                      break
+                  page += 1
+
+          def collect(owner, profile_repo):
+              volume, counts = Counter(), Counter()
+              measured = 0
+              for name in repositories(owner, profile_repo):
+                  data = github(f'/repos/{quote(owner, safe="")}/{quote(name, safe="")}/languages')
+                  positive = {lang: size for lang, size in data.items() if size > 0}
+                  volume.update(positive)
+                  counts.update(positive.keys())
+                  measured += bool(positive)
+              return volume, counts, measured
+
+          def render(volume, counts, measured):
+              if not volume:
+                  return 'O GitHub ainda não detectou linguagens nos repositórios públicos próprios, sem contar forks e este README.'
+              total = sum(volume.values())
+              rows = [
+                  '| Linguagem | Distribuição do código | % do código | Nº de repositórios |',
+                  '| :--- | :--- | ---: | ---: |',
+              ]
+              for language, size in sorted(volume.items(), key=lambda item: (-item[1], item[0].casefold())):
+                  percent = 100 * size / total
+                  label = '<0,1%' if percent < 0.1 else f'{percent:.1f}%'.replace('.', ',')
+                  filled = min(20, round(percent / 5))
+                  bar = '▰' * filled + '▱' * (20 - filled)
+                  name = html.escape(language).replace('|', '&#124;')
+                  rows.append(f'| **{name}** | `{bar}` | {html.escape(label)} | {counts[language]} |')
+              repos_label = 'repositório com código detectado' if measured == 1 else 'repositórios com código detectado'
+              lang_label = 'linguagem detectada' if len(volume) == 1 else 'linguagens detectadas'
+              return f'**{measured} {repos_label}** · **{len(volume)} {lang_label}**\n\n' + '\n'.join(rows)
+
+          def update(readme, block):
+              original = readme.read_text(encoding='utf-8')
+              if original.count(START) != 1 or original.count(END) != 1:
+                  raise SystemExit('Os marcadores da seção de linguagens precisam aparecer uma vez no README.md.')
+              prefix, rest = original.split(START, 1)
+              if END not in rest:
+                  raise SystemExit('Os marcadores da seção de linguagens estão fora de ordem.')
+              _, suffix = rest.split(END, 1)
+              revised = f'{prefix}{START}\n\n{block}\n\n{END}{suffix}'
+              if revised != original:
+                  readme.write_text(revised, encoding='utf-8')
+
+          if __name__ == '__main__':
+              update(Path('README.md'), render(*collect(os.environ['PROFILE_OWNER'], os.environ['PROFILE_REPO'])))
+          PY
+
+      - name: Publicar os números no README
+        run: |
+          if git diff --quiet -- README.md; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- README.md
+          git commit -m 'docs: atualizar distribuição de linguagens'
+          git push
