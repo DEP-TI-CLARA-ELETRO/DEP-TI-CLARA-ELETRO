@@ -75,11 +75,13 @@ Um estúdio para montar dashboards no navegador. Quem cria o painel pode posicio
 
 ## 05 / Linguagens mais usadas
 
-<p align="center">
-  <a href="https://github.com/DEP-TI-CLARA-ELETRO?tab=repositories"><img alt="Distribuição percentual das linguagens nos repositórios públicos" src="https://github-readme-stats.vercel.app/api/top-langs/?username=DEP-TI-CLARA-ELETRO&amp;layout=donut&amp;langs_count=8&amp;card_width=460&amp;locale=pt-br&amp;custom_title=Linguagens%20mais%20usadas&amp;bg_color=08142F&amp;title_color=5CCFFF&amp;text_color=DAE7FD&amp;hide_border=true&amp;disable_animations=true" /></a>
-</p>
+<!-- linguagens:inicio -->
 
-O gráfico usa o volume de código detectado nos repositórios públicos considerados pelo [GitHub Readme Stats](https://github.com/anuraghazra/github-readme-stats#top-languages-card). A stack acima mostra as ferramentas que usamos, inclusive quando o código fica em projetos privados.
+A distribuição aparecerá aqui após a primeira atualização. Ela mostra a porcentagem do código e em quantos repositórios cada linguagem aparece.
+
+<!-- linguagens:fim -->
+
+Fonte: GitHub. As porcentagens usam o volume de código detectado nos repositórios públicos da conta. A contagem exclui forks e o repositório deste perfil.
 
 ---
 
