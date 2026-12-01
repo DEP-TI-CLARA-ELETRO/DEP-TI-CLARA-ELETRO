@@ -27,17 +27,18 @@ jobs:
       - name: Calcular linguagens e contribuições
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          LANG_STATS_TOKEN: ${{ secrets.LANG_STATS_TOKEN }}
           PROFILE_OWNER: ${{ github.repository_owner }}
           PROFILE_REPO: ${{ github.event.repository.name }}
         run: python3 .github/scripts/atualizar_perfil.py
 
       - name: Publicar os números no README
         run: |
-          if git diff --quiet -- README.md; then
+          git add -- README.md assets
+          if git diff --cached --quiet; then
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- README.md
           git commit -m 'docs: atualizar linguagens e times do perfil'
           git push

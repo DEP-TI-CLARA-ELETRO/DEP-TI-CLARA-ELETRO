@@ -81,9 +81,11 @@ A tabela será preenchida na primeira execução do GitHub Actions.
 
 <!-- linguagens:fim -->
 
-A distribuição é calculada pelo volume de código em bytes detectado pelo GitHub nos repositórios públicos do perfil. O cálculo exclui forks e este repositório de apresentação.
+A distribuição soma o volume de código em bytes detectado pelo GitHub nos repositórios públicos e nos privados acessíveis ao token configurado no segredo `LANG_STATS_TOKEN`. A tabela mostra links apenas para os públicos. Quando uma linguagem aparece em pelo menos um repositório privado, a tabela indica **Privados**, sem mostrar nomes ou links. O cálculo exclui forks e este repositório de apresentação.
 
 ## 06 / Times
+
+<img src="./assets/times-sinal.svg" width="100%" height="36" alt="" />
 
 <!-- times:inicio -->
 

@@ -1,6 +1,7 @@
 import html
 import json
 import os
+from base64 import b64encode
 from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -16,23 +17,27 @@ ICONS = {
 }
 
 
-def github(path):
+def github(path, private=False):
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "perfil-github"}
-    if token := os.environ.get("GITHUB_TOKEN"):
+    if token := os.environ.get("LANG_STATS_TOKEN" if private else "GITHUB_TOKEN", "").strip():
         headers["Authorization"] = f"Bearer {token}"
     try:
         with urlopen(Request("https://api.github.com" + path, headers=headers), timeout=25) as response:
             return [] if response.status == 204 else json.load(response)
     except HTTPError as error:
+        if private:
+            raise SystemExit(f"Falha na consulta privada (HTTP {error.code}). README preservado.") from None
         raise SystemExit(f"GitHub API: HTTP {error.code} em {path}. README preservado.") from None
     except (URLError, TimeoutError, ValueError):
+        if private:
+            raise SystemExit("Falha na consulta privada. README preservado.") from None
         raise SystemExit(f"Falha ao consultar {path}. README preservado.") from None
 
 
-def paginated(path, **params):
+def paginated(path, private=False, **params):
     page = 1
     while True:
-        batch = github(f"{path}?{urlencode(dict(params, per_page=100, page=page))}")
+        batch = github(f"{path}?{urlencode(dict(params, per_page=100, page=page))}", private=private)
         yield from batch
         if len(batch) < 100:
             break
@@ -66,6 +71,28 @@ def collect(owner, profile):
     return volume, uses, commits, names, projects
 
 
+def include_private_languages(owner, profile, volume):
+    if not os.environ.get("LANG_STATS_TOKEN", "").strip():
+        raise SystemExit("Configure o segredo LANG_STATS_TOKEN para incluir linguagens privadas. README preservado.")
+    private_languages = set()
+    seen = set()
+    for repo in paginated("/user/repos", private=True, visibility="private",
+                          affiliation="owner,collaborator,organization_member"):
+        name = repo["name"]
+        key = name.casefold()
+        if (repo.get("visibility") != "private" or repo["fork"]
+                or repo["owner"]["login"].casefold() != owner.casefold()
+                or key == profile.casefold() or key in seen):
+            continue
+        seen.add(key)
+        endpoint = f"/repos/{quote(owner, safe='')}/{quote(name, safe='')}/languages"
+        for language, size in github(endpoint, private=True).items():
+            if size > 0:
+                volume[language] += size
+                private_languages.add(language)
+    return private_languages
+
+
 def escape(value):
     return html.escape(value).replace("|", "&#124;")
 
@@ -83,7 +110,7 @@ def repo_links(owner, repos):
     )
 
 
-def render_languages(owner, volume, uses):
+def render_languages(owner, volume, uses, private_languages):
     if not volume:
         return "Nenhuma linguagem detectada nos repositórios considerados."
     total = sum(volume.values())
@@ -95,7 +122,10 @@ def render_languages(owner, volume, uses):
         else:
             badge["label"] = "</>"
         icon = f'![{escape(language)}](https://img.shields.io/static/v1?{urlencode(badge)})'
-        rows.append(f"| {icon} | {percentage(size, total)} | {repo_links(owner, uses[language])} |")
+        repos = repo_links(owner, uses.get(language, ()))
+        if language in private_languages:
+            repos = ", ".join(filter(None, (repos, "**Privados**")))
+        rows.append(f"| {icon} | {percentage(size, total)} | {repos} |")
     return "\n".join(rows)
 
 
@@ -107,9 +137,49 @@ def render_team(owner, commits, names, projects):
     for key, count in sorted(commits.items(), key=lambda item: (-item[1], names[item[0]].casefold())):
         login = names[key]
         url = f"https://github.com/{quote(login, safe='')}"
-        avatar = f'<img src="https://avatars.githubusercontent.com/u/{key}?s=48" width="24" alt="" />'
+        avatar = f'<img src="./assets/avatares/{key}.svg" width="32" height="32" alt="" />'
         rows.append(f"| {avatar} [@{escape(login)}]({url}) | {count} | {percentage(count, total)} | {repo_links(owner, projects[key])} |")
     return "\n".join(rows)
+
+
+def round_avatar(key):
+    url = f"https://avatars.githubusercontent.com/u/{int(key)}?s=96"
+    with urlopen(url, timeout=15) as response:
+        mime = response.headers.get_content_type()
+        if mime not in {"image/png", "image/jpeg", "image/webp", "image/gif"}:
+            raise ValueError("Formato de avatar inesperado")
+        image = b64encode(response.read()).decode("ascii")
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">'
+        '<defs><clipPath id="circle"><circle cx="48" cy="48" r="46"/></clipPath></defs>'
+        f'<image width="96" height="96" href="data:{mime};base64,{image}" '
+        'preserveAspectRatio="xMidYMid slice" clip-path="url(#circle)"/>'
+        '<circle cx="48" cy="48" r="46" fill="none" stroke="#5CCFFF" stroke-width="2"/>'
+        '</svg>\n'
+    )
+
+
+def update_avatars(commits):
+    folder = Path("assets/avatares")
+    folder.mkdir(parents=True, exist_ok=True)
+    active = set()
+    for key in commits:
+        avatar = folder / f"{key}.svg"
+        active.add(avatar)
+        try:
+            data = round_avatar(key)
+        except (URLError, TimeoutError, ValueError):
+            if avatar.exists():
+                continue
+            data = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">'
+                    '<circle cx="48" cy="48" r="46" fill="#102754"/>'
+                    '<circle cx="48" cy="36" r="14" fill="#5CCFFF"/>'
+                    '<path d="M22 72a26 22 0 0 1 52 0" fill="#5CCFFF"/></svg>\n')
+        if not avatar.exists() or avatar.read_text(encoding="utf-8") != data:
+            avatar.write_text(data, encoding="utf-8", newline="\n")
+    for avatar in folder.glob("*.svg"):
+        if avatar.stem.isdecimal() and avatar not in active:
+            avatar.unlink()
 
 
 def replace_section(original, name, block):
@@ -126,10 +196,12 @@ def replace_section(original, name, block):
 def main():
     owner, profile = os.environ["PROFILE_OWNER"], os.environ["PROFILE_REPO"]
     volume, uses, commits, names, projects = collect(owner, profile)
+    private_languages = include_private_languages(owner, profile, volume)
     readme = Path("README.md")
     original = readme.read_text(encoding="utf-8")
-    updated = replace_section(original, "linguagens", render_languages(owner, volume, uses))
+    updated = replace_section(original, "linguagens", render_languages(owner, volume, uses, private_languages))
     updated = replace_section(updated, "times", render_team(owner, commits, names, projects))
+    update_avatars(commits)
     if updated != original:
         readme.write_text(updated, encoding="utf-8", newline="\n")
 

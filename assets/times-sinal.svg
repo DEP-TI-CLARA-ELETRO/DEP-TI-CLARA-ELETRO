@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="36" viewBox="0 0 860 36" preserveAspectRatio="xMinYMid meet">
+  <style>
+    @keyframes sinal { 0%, 100% { opacity: .35 } 50% { opacity: 1 } }
+    @media (prefers-reduced-motion: no-preference) {
+      .pulse { animation: sinal 2.8s ease-in-out infinite; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="track">
+      <stop stop-color="#5CCFFF"/>
+      <stop offset=".62" stop-color="#557DF0"/>
+      <stop offset="1" stop-color="#FF526F"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="2" width="858" height="32" rx="16" fill="#08142F"/>
+  <path d="M34 18h795" stroke="url(#track)" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+  <circle class="pulse" cx="18" cy="18" r="9" fill="#5CCFFF" opacity=".55"/>
+  <circle cx="18" cy="18" r="4" fill="#DAE7FD"/>
+  <circle cx="842" cy="18" r="4" fill="#FF526F"/>
+</svg>
