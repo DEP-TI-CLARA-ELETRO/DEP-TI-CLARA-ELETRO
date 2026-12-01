@@ -14,12 +14,12 @@
 
 ## 01 / O que desenvolvemos
 
-| Frente | O que fazemos na prática |
-| :--- | :--- |
-| **Aplicações** | Criamos ferramentas web e mobile para resolver tarefas do dia a dia da operação. |
+| Frente                  | O que fazemos na prática                                                                   |
+| :---------------------- | :----------------------------------------------------------------------------------------- |
+| **Aplicações**          | Criamos ferramentas web e mobile para resolver tarefas do dia a dia da operação.           |
 | **Dados e indicadores** | Transformamos consultas SQL em painéis úteis para acompanhar vendas e rotinas financeiras. |
-| **Integrações** | Conectamos sistemas de retaguarda, bancos de dados e APIs. |
-| **Automação** | Substituímos etapas manuais e repetitivas por scripts e fluxos reproduzíveis. |
+| **Integrações**         | Conectamos sistemas de retaguarda, bancos de dados e APIs.                                 |
+| **Automação**           | Substituímos etapas manuais e repetitivas por scripts e fluxos reproduzíveis.              |
 
 ## 02 / Projeto em destaque
 
@@ -77,11 +77,11 @@ Um estúdio para montar dashboards no navegador. Quem cria o painel pode posicio
 
 <!-- linguagens:inicio -->
 
-A distribuição aparecerá aqui após a primeira atualização. Ela mostra a porcentagem do código e em quantos repositórios cada linguagem aparece.
+A distribuição aparecerá aqui após a primeira atualização do GitHub Actions.
 
 <!-- linguagens:fim -->
 
-Fonte: GitHub. As porcentagens usam o volume de código detectado nos repositórios públicos da conta. A contagem exclui forks e o repositório deste perfil.
+Fonte: GitHub. As porcentagens combinam o volume de código dos repositórios públicos e dos privados autorizados. O cálculo exclui forks e o repositório deste perfil.
 
 ---
 
