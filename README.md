@@ -81,7 +81,7 @@ A tabela será preenchida na primeira execução do GitHub Actions.
 
 <!-- linguagens:fim -->
 
-A distribuição soma o volume de código em bytes detectado pelo GitHub nos repositórios públicos e nos privados acessíveis ao token configurado no segredo `LANG_STATS_TOKEN`. A tabela mostra links apenas para os públicos. Quando uma linguagem aparece em pelo menos um repositório privado, a tabela indica **Privados**, sem mostrar nomes ou links. O cálculo exclui forks e este repositório de apresentação.
+A distribuição soma o volume de código em bytes detectado pelo GitHub. Para incluir os repositórios privados, configure `LANG_STATS_TOKEN` nos segredos do GitHub Actions com um token que tenha acesso de leitura a eles. A tabela mostra links apenas para os públicos e usa o rótulo **Privados** sem nomes ou links. O cálculo exclui forks e este repositório de apresentação.
 
 ## 06 / Times
 

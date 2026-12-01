@@ -72,8 +72,6 @@ def collect(owner, profile):
 
 
 def include_private_languages(owner, profile, volume):
-    if not os.environ.get("LANG_STATS_TOKEN", "").strip():
-        raise SystemExit("Configure o segredo LANG_STATS_TOKEN para incluir linguagens privadas. README preservado.")
     private_languages = set()
     seen = set()
     for repo in paginated("/user/repos", private=True, visibility="private",
@@ -196,10 +194,18 @@ def replace_section(original, name, block):
 def main():
     owner, profile = os.environ["PROFILE_OWNER"], os.environ["PROFILE_REPO"]
     volume, uses, commits, names, projects = collect(owner, profile)
-    private_languages = include_private_languages(owner, profile, volume)
+    has_private_token = bool(os.environ.get("LANG_STATS_TOKEN", "").strip())
+    if has_private_token:
+        private_languages = include_private_languages(owner, profile, volume)
+        scope = "Escopo: repositórios públicos e privados acessíveis ao token."
+    else:
+        print("::warning::LANG_STATS_TOKEN ausente. As linguagens incluem apenas repositórios públicos.")
+        private_languages = set()
+        scope = "Escopo: apenas repositórios públicos. Os privados não foram consultados."
     readme = Path("README.md")
     original = readme.read_text(encoding="utf-8")
-    updated = replace_section(original, "linguagens", render_languages(owner, volume, uses, private_languages))
+    languages = render_languages(owner, volume, uses, private_languages)
+    updated = replace_section(original, "linguagens", f"{scope}\n\n{languages}")
     updated = replace_section(updated, "times", render_team(owner, commits, names, projects))
     update_avatars(commits)
     if updated != original:
