@@ -81,10 +81,10 @@ Escopo: apenas repositórios públicos. Os privados não foram consultados.
 
 | Linguagem | % do código | Repositórios |
 | :--- | ---: | :--- |
-| ![TypeScript](https://img.shields.io/static/v1?label=&message=TypeScript&color=102754&style=flat-square&logo=typescript&logoColor=white) | 38,8% | [Conferencia](https://github.com/DEP-TI-CLARA-ELETRO/Conferencia) |
-| ![JavaScript](https://img.shields.io/static/v1?label=&message=JavaScript&color=102754&style=flat-square&logo=javascript&logoColor=white) | 38,1% | [Conferencia](https://github.com/DEP-TI-CLARA-ELETRO/Conferencia) |
-| ![CSS](https://img.shields.io/static/v1?label=&message=CSS&color=102754&style=flat-square&logo=css&logoColor=white) | 21,5% | [Conferencia](https://github.com/DEP-TI-CLARA-ELETRO/Conferencia) |
-| ![HTML](https://img.shields.io/static/v1?label=&message=HTML&color=102754&style=flat-square&logo=html5&logoColor=white) | 1,6% | [Conferencia](https://github.com/DEP-TI-CLARA-ELETRO/Conferencia), [MOTD-CS1.6](https://github.com/DEP-TI-CLARA-ELETRO/MOTD-CS1.6) |
+| ![JavaScript](https://img.shields.io/static/v1?label=&message=JavaScript&color=102754&style=flat-square&logo=javascript&logoColor=white) | 40,2% | [Conferencia](https://github.com/DEP-TI-CLARA-ELETRO/Conferencia) |
+| ![TypeScript](https://img.shields.io/static/v1?label=&message=TypeScript&color=102754&style=flat-square&logo=typescript&logoColor=white) | 37,8% | [Conferencia](https://github.com/DEP-TI-CLARA-ELETRO/Conferencia) |
+| ![CSS](https://img.shields.io/static/v1?label=&message=CSS&color=102754&style=flat-square&logo=css&logoColor=white) | 20,4% | [Conferencia](https://github.com/DEP-TI-CLARA-ELETRO/Conferencia) |
+| ![HTML](https://img.shields.io/static/v1?label=&message=HTML&color=102754&style=flat-square&logo=html5&logoColor=white) | 1,5% | [Conferencia](https://github.com/DEP-TI-CLARA-ELETRO/Conferencia), [MOTD-CS1.6](https://github.com/DEP-TI-CLARA-ELETRO/MOTD-CS1.6) |
 
 <!-- linguagens:fim -->
 
@@ -98,9 +98,9 @@ A distribuição soma o volume de código em bytes detectado pelo GitHub. Para i
 
 | Contribuinte | Commits | % do total | Repositórios |
 | :--- | ---: | ---: | :--- |
-| <img src="./assets/avatares/277185412.svg" width="32" height="32" alt="" /> [@DEP-TI-CLARA-ELETRO](https://github.com/DEP-TI-CLARA-ELETRO) | 19 | 67,9% | [Conferencia](https://github.com/DEP-TI-CLARA-ELETRO/Conferencia), [DEP-TI-CLARA-ELETRO](https://github.com/DEP-TI-CLARA-ELETRO/DEP-TI-CLARA-ELETRO), [MOTD-CS1.6](https://github.com/DEP-TI-CLARA-ELETRO/MOTD-CS1.6) |
-| <img src="./assets/avatares/74580322.svg" width="32" height="32" alt="" /> [@XayUp](https://github.com/XayUp) | 8 | 28,6% | [DEP-TI-CLARA-ELETRO](https://github.com/DEP-TI-CLARA-ELETRO/DEP-TI-CLARA-ELETRO) |
-| <img src="./assets/avatares/104042041.svg" width="32" height="32" alt="" /> [@Realnatanael](https://github.com/Realnatanael) | 1 | 3,6% | [Conferencia](https://github.com/DEP-TI-CLARA-ELETRO/Conferencia) |
+| <img src="./assets/avatares/277185412.svg" width="32" height="32" alt="" /> [@DEP-TI-CLARA-ELETRO](https://github.com/DEP-TI-CLARA-ELETRO) | 20 | 69,0% | [Conferencia](https://github.com/DEP-TI-CLARA-ELETRO/Conferencia), [DEP-TI-CLARA-ELETRO](https://github.com/DEP-TI-CLARA-ELETRO/DEP-TI-CLARA-ELETRO), [MOTD-CS1.6](https://github.com/DEP-TI-CLARA-ELETRO/MOTD-CS1.6) |
+| <img src="./assets/avatares/74580322.svg" width="32" height="32" alt="" /> [@XayUp](https://github.com/XayUp) | 8 | 27,6% | [DEP-TI-CLARA-ELETRO](https://github.com/DEP-TI-CLARA-ELETRO/DEP-TI-CLARA-ELETRO) |
+| <img src="./assets/avatares/104042041.svg" width="32" height="32" alt="" /> [@Realnatanael](https://github.com/Realnatanael) | 1 | 3,4% | [Conferencia](https://github.com/DEP-TI-CLARA-ELETRO/Conferencia) |
 
 <!-- times:fim -->
 
